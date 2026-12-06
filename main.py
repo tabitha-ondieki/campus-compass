@@ -21,6 +21,8 @@ CATEGORIES = [
 # List of favorite resources
 FAVORITES = []
 
+FAVORITES_FILE = "favorites.txt"
+
 # Show the menu
 def show_menu():
     print("\n===== Campus Compass =====")
@@ -85,7 +87,7 @@ def find_resources_by_category():
     
     choice = int(choice)
     if choice < 1 or choice > len(CATEGORIES):
-        print(f"Please enter a  number between 1 and {len(CATEGORIES)}.")
+        print(f"Please enter a number between 1 and {len(CATEGORIES)}.")
         return
 
     selected = CATEGORIES[choice - 1]
@@ -106,7 +108,7 @@ def find_resources_by_category():
 
 # Search resources by keyword
 def search_resources_by_keyword():
-    """ Search names, categories, tags, and quotes for a word."""
+    """ Search names, categories, tags, and notes for a word."""
     print("\n=== Search Resources by Keyword ===")
     keyword = input("Enter a word to search for: ").strip().lower()
 
@@ -134,13 +136,38 @@ def search_resources_by_keyword():
         show_resource(resource, number)
     offer_to_save(matches)
 
-# View my favorite resources
+# Save favorites to a file
+def save_favorites():
+    """Write the name of each favorite to a text file, one per line."""
+    try:
+        with open(FAVORITES_FILE, "w", encoding="utf-8") as file:
+            for resource in FAVORITES:
+                file.write(resource["name"] + "\n")
+    except OSError:
+        print("Sorry, your favorites could not be saved.")
+
+# Load favorites from a file
+def load_favorites():
+    """Read saved names and rebuild the FAVORITES list from resources."""
+    try:
+        with open(FAVORITES_FILE, "r", encoding="utf-8") as file:
+            for line in file:
+                name = line.strip()
+                for resource in resources:
+                    if resource["name"] == name and resource not in FAVORITES:
+                        FAVORITES.append(resource)
+        print(f"Loaded {len(FAVORITES)} saved favorite(s).")
+    except FileNotFoundError:
+        print("No saved favorites yet. Starting fresh.")
+
+# Add a resource to favorites 
 def add_to_favorites(resource):
     """ Add a resource to the favorites list unless it is already there."""
     if resource in FAVORITES:
         print(f"{resource['name']} is already in your favorites.")
     else:
         FAVORITES.append(resource)
+        save_favorites()
         print(f"Added '{resource['name']}' to your favorites.")
 
 def offer_to_save(results):
@@ -182,15 +209,17 @@ def show_favorites():
         print(f"Please enter a number between 1 and {len(FAVORITES)}.")
         return
     removed = FAVORITES.pop(number - 1)
+    save_favorites()
     print(f"Removed '{removed['name']}' from your favorites.")
 
 # Main function
 def main():
     print("Welcome to Campus Compass!")
+    load_favorites()
     running = True
     while running:
         show_menu()
-        choice = input("Choose an option: ")
+        choice = input("Choose an option: ").strip()
         if choice == "1":
             show_emergency_help()
         elif choice == "2":
